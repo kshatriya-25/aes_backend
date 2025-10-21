@@ -18,7 +18,6 @@ def check_health(db: Session = Depends(getdb)):
     }
 
     try:
-        # Try a lightweight DB query to check connection
         db.execute(text("SELECT 1"))
         health_status["database_status"] = "connected"
     except Exception as e:

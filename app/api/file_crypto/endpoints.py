@@ -6,7 +6,7 @@ from cryptography.hazmat.backends import default_backend
 import hashlib
 import os
 import io
-from urllib.parse import quote # <-- ADD THIS IMPORT
+from urllib.parse import quote 
 
 router = APIRouter()
 
@@ -43,13 +43,13 @@ async def encrypt_file(
 
         encrypted_data = iv + ciphertext
         
-        # --- CRITICAL FIX FOR FILENAME ENCODING ---
+
         original_filename = file.filename
         safe_filename = quote(f"encrypted_{original_filename}")
         headers = {
             "Content-Disposition": f"attachment; filename*=UTF-8''{safe_filename}"
         }
-        # --------------------------------------------
+
 
         return StreamingResponse(
             io.BytesIO(encrypted_data),
@@ -83,13 +83,11 @@ async def decrypt_file(
         unpadder = padding.PKCS7(algorithms.AES.block_size).unpadder()
         plaintext = unpadder.update(padded_plaintext) + unpadder.finalize()
         
-        # --- CRITICAL FIX FOR FILENAME ENCODING ---
         decrypted_filename = file.filename.replace("encrypted_", "", 1) if file.filename and file.filename.startswith("encrypted_") else f"decrypted_{file.filename}"
         safe_filename = quote(decrypted_filename)
         headers = {
             "Content-Disposition": f"attachment; filename*=UTF-8''{safe_filename}"
         }
-        # --------------------------------------------
 
         return StreamingResponse(
             io.BytesIO(plaintext),

@@ -7,7 +7,7 @@ import traceback
 
 router = APIRouter()
 
-# --- AES Constants (S_BOX, INV_S_BOX, RCON) ---
+
 S_BOX = (
     0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
     0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
@@ -46,15 +46,11 @@ INV_S_BOX = (
 )
 RCON = (0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36)
 
-# --- Matrix Helper Functions (Column-Major) ---
 def bytes_to_matrix(data: bytes) -> List[List[int]]:
     return [list(data[i:i+16:4]) for i in range(4)]
 
 def matrix_to_hex_list(matrix: List[List[int]]) -> List[str]:
-    # !--- THIS IS THE CRITICAL BUG FIX ---!
-    # Transpose the matrix to get rows, then flatten. This converts the internal
-    # column-major representation back to the standard linear byte order (0-15)
-    # that the frontend expects for visualization.
+
     flat_list = [byte for row in zip(*matrix) for byte in row]
     return [f'{byte:02x}' for byte in flat_list]
 
@@ -63,7 +59,6 @@ def pkcs7_pad(data: bytes, block_size: int = 16) -> bytes:
     padding = bytes([padding_len]) * padding_len
     return data + padding
 
-# --- Core AES transformation functions ---
 def sub_bytes(state: List[List[int]]) -> List[List[int]]:
     return [[S_BOX[byte] for byte in col] for col in state]
 
@@ -106,7 +101,6 @@ def key_expansion(key: bytes) -> List[List[List[int]]]:
             key_schedule.append(new_word)
     return [key_schedule[i:i+4] for i in range(0, len(key_schedule), 4)]
 
-# --- Inverse AES transformation functions ---
 def inv_sub_bytes(state: List[List[int]]) -> List[List[int]]:
     return [[INV_S_BOX[byte] for byte in col] for col in state]
 
